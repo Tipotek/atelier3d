@@ -4,13 +4,14 @@ Atelier3D est un logiciel local : texte ou image → image → modèle 3D (GLB).
 
 ## Contenu du dossier
 
-Depuis GitHub, le dossier décompressé s'appelle `atelier3d-main` ; les binaires `bin/linux` ne sont que dans les archives de release. Sans binaire, `install.sh` compile le programme avec Rust (`cargo`).
+Depuis GitHub, le dossier décompressé s'appelle `atelier3d-main` ; les binaires `bin/linux` et `bin/windows` ne sont que dans les archives de release. Sans binaire, `install.sh` (ou `install.ps1`) compile le programme avec Rust (`cargo`).
 
 ```
 atelier3d/
   src/ web/ tools/         code source et script TripoSR
   bin/linux/atelier3d      programme précompilé (6,9 Mo, Linux x86_64) — archives
   bin/linux/sculta         moteur de retouche Sculta v0.4.7 (4,1 Mo, Linux x86_64) — archives
+  bin/windows/atelier3d.exe  programme précompilé (5,2 Mo, Windows x64) — archives
   install.sh  start.sh     installation et lancement (Linux)
   install.ps1 start.bat    installation et lancement (Windows)
   setup_triposr.sh / .ps1  moteur 3D de secours sur processeur (optionnel, ~3,2 Go)
@@ -31,12 +32,12 @@ chmod +x install.sh start.sh setup_triposr.sh
 
 ## Windows (PC avec carte graphique)
 
-1. Installer Rust : https://rustup.rs (ou `winget install Rustlang.Rustup`).
+1. Installer Rust : https://rustup.rs (ou `winget install Rustlang.Rustup`). Inutile si `bin\windows\atelier3d.exe` est présent : le script le copie.
 2. Ouvrir PowerShell dans le dossier `atelier3d` :
    ```powershell
    powershell -ExecutionPolicy Bypass -File .\install.ps1
    ```
-   Le script compile `atelier3d.exe` (le code source est fourni), télécharge Sculta pour Windows et crée `%LOCALAPPDATA%\Atelier3D\start.bat`.
+   Le script installe `atelier3d.exe` (copié depuis `bin\windows`, ou compilé avec le code source), télécharge Sculta pour Windows et crée `%LOCALAPPDATA%\Atelier3D\start.bat`.
 3. Optionnel, secours sans GPU :
    ```powershell
    powershell -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\Atelier3D\setup_triposr.ps1"
