@@ -26,7 +26,7 @@ Honnêteté avant tout : ce qui a été **testé** ici, ce qui est **écrit mais
   - formats de sortie : GLB, STL, STEP, 3MF, OBJ, plan SVG, aperçu PNG 4 vues.
 - **Animation** : GIF de rotation (24 images rendues par Sculta, ~30 à 50 s) et GLB animé avec une animation glTF de rotation 360° (6 s), lue automatiquement par le lecteur 3D.
 - **Ligne de commande** : `atelier3d serve`, `run`, `doctor`, `list`.
-- **Paquet d'installation Linux** (binaires précompilés) et scripts Windows (`install.ps1`, `start.bat`, `setup_triposr.ps1`).
+- **Paquet d'installation Linux** (binaires précompilés) et **exécutable Windows précompilé** (`bin/windows/atelier3d.exe`, compilé pour Windows x64, pas encore essayé sur une vraie machine Windows). Les scripts Windows (`install.ps1`, `start.bat`, `setup_triposr.ps1`) n'ont pas encore été exécutés sur Windows.
 
 ### Écrit, mais pas encore lancé ici
 
@@ -71,7 +71,7 @@ Classé par ordre d'importance à nos yeux :
 5. **Texte → 3D direct**, sans passer par une image.
 6. **Squelette (rig) et animations de personnage** (marcher, sauter…). Aujourd'hui seule la rotation 360° existe.
 7. **Vidéo par IA**.
-8. **Exécutable Windows précompilé** : les scripts Windows n'ont jamais été exécutés sur une vraie machine ; l'exécutable n'est pas encore fourni (la compilation croisée est en cours d'essai).
+8. **Valider Windows sur une vraie machine** : l'exécutable `atelier3d.exe` est compilé, mais les scripts Windows et le lancement n'ont jamais été essayés sur Windows.
 
 ## 4. Appel à testeurs et retours
 
