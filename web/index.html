@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atelier3D</title>
+<style>
+  :root { color-scheme: dark; --bg:#111318; --panel:#191c24; --line:#2a2f3a; --text:#e8eaf0; --muted:#9aa3b2; --accent:#e0a040; --ok:#3fb97a; --err:#e06060; --warn:#d8a13a; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
+  header { padding: 18px 24px; border-bottom: 1px solid var(--line); display:flex; align-items:baseline; gap:14px; }
+  header h1 { margin:0; font-size: 20px; letter-spacing: .3px; }
+  header span { color: var(--muted); font-size: 13px; }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px; display: grid; gap: 20px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+  .notice { border: 1px solid #5a4a2c; background: #241f14; color: #f0d9a8; border-radius: 12px; padding: 12px 16px; font-size: 13px; line-height: 1.5; }
+  .notice b { color: #ffd27a; }
+  label { display:block; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  textarea { width:100%; min-height: 92px; resize: vertical; background:#0d0f14; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:12px; font: inherit; }
+  .row { display:flex; align-items:center; gap:16px; margin-top: 12px; flex-wrap: wrap; }
+  button { background: var(--accent); color:#1a1408; border:0; border-radius:8px; padding: 10px 20px; font-weight: 600; font-size: 14px; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  .check { display:flex; align-items:center; gap:8px; color: var(--text); font-size: 14px; }
+  .filebox { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line); display:flex; gap:12px; align-items:center; flex-wrap: wrap; }
+  .filebox input[type=file] { color: var(--muted); font-size: 13px; }
+  .filebox .hint { font-size: 12px; color: var(--muted); }
+  .status { font-size: 13px; color: var(--muted); }
+  .status.error { color: var(--err); }
+  .badges { display:flex; gap:8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .badge { font-size: 12px; color: var(--muted); border:1px solid var(--line); border-radius: 999px; padding: 3px 10px; }
+  .projects { display: grid; gap: 16px; }
+  .card { background: var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; }
+  .card-head { display:flex; justify-content:space-between; gap:12px; align-items:baseline; margin-bottom: 10px; flex-wrap: wrap; }
+  .card-head h2 { margin:0; font-size: 16px; font-weight: 600; }
+  .meta { font-size: 12px; color: var(--muted); display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  /* Modele 3D a gauche, image de reference a droite */
+  .card-body { display:grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 16px; align-items:start; }
+  .viewer-col .caption, .thumb-col .caption { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .viewer { width: 100%; height: 300px; background:#0d0f14; border:1px solid var(--line); border-radius: 8px; display:block; }
+  .viewer-empty { width:100%; height:300px; border:1px dashed var(--line); border-radius:8px; display:flex; align-items:center; justify-content:center; color:var(--muted); font-size: 13px; text-align:center; padding: 12px; }
+  .thumb { width: 100%; height: 300px; border-radius: 8px; background:#0d0f14; border:1px solid var(--line); display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:12px; overflow:hidden; }
+  .thumb img { width:100%; height:100%; object-fit: contain; }
+  .prompt { font-size: 13px; color: var(--muted); line-height: 1.5; white-space: pre-wrap; word-break: break-word; margin-top: 12px; }
+  .links { margin-top: 10px; display:flex; gap: 12px; font-size: 13px; flex-wrap: wrap; }
+  a { color: var(--accent); }
+  .pill { font-size: 11px; border-radius: 999px; padding: 2px 9px; border: 1px solid var(--line); }
+  .pill.ok { color: var(--ok); border-color: #2c5a41; }
+  .pill.err { color: var(--err); border-color: #5a2c2c; }
+  .pill.run { color: var(--accent); border-color: #5a4a2c; }
+  .pill.demo { color: var(--warn); border-color: #5a4a2c; }
+  .empty { color: var(--muted); font-size: 14px; text-align:center; padding: 20px; }
+  .sculta-panel { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+  .sculta-panel summary { cursor: pointer; font-size: 13px; color: var(--accent); }
+  .sculta-row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:10px; }
+  select { background:#0d0f14; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:7px 10px; font:inherit; font-size:13px; max-width: 300px; }
+  button.small { padding:7px 14px; font-size:13px; }
+  textarea.sculta-script { min-height: 64px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; margin-top: 8px; }
+  .fmt-row { font-size:12px; color:var(--muted); margin-top:8px; display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+  .fmt { display:flex; gap:4px; align-items:center; margin:0; color:var(--text); font-size:12px; }
+  pre.sculta-report { background:#0d0f14; border:1px solid var(--line); border-radius:8px; padding:10px; font-size:12px; color:var(--text); overflow:auto; max-height:180px; margin:10px 0 0; white-space:pre-wrap; }
+  .spin-preview { margin-top:10px; }
+  .spin-preview img { width:220px; max-width:100%; border:1px solid var(--line); border-radius:8px; display:block; }
+  @media (max-width: 560px) { .card-body { grid-template-columns: 1fr; } }
+</style>
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+</head>
+<body>
+<header>
+  <h1>Atelier3D</h1>
+  <span>Texte ou image &rarr; mod&egrave;le 3D</span>
+</header>
+<main>
+  <div id="demoNotice" class="notice" style="display:none"></div>
+
+  <section class="panel">
+    <label for="idea">D&eacute;crivez l'objet &agrave; cr&eacute;er</label>
+    <textarea id="idea" placeholder="Exemple : un petit renard en c&eacute;ramique, style low-poly"></textarea>
+    <div class="filebox">
+      <input type="file" id="image" accept="image/png,image/jpeg">
+      <span class="hint">Ou importez une image PNG ou JPEG (elle remplace l'image g&eacute;n&eacute;r&eacute;e).</span>
+    </div>
+    <div class="row">
+      <button id="go">G&eacute;n&eacute;rer</button>
+      <div class="check"><input type="checkbox" id="with3d" checked><label for="with3d" style="margin:0;color:var(--text)">G&eacute;n&eacute;rer aussi le mod&egrave;le 3D</label></div>
+      <div class="status" id="status"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="badges" id="badges"></div>
+    <div class="projects" id="projects"><div class="empty">Chargement&hellip;</div></div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const STATUS = { running: ["En cours", "run"], done: ["Terminé", "ok"], error: ["Erreur", "err"] };
+const STAGE = { prompt: "rédaction du prompt", image: "génération de l'image", mesh: "génération du modèle 3D", done: "terminé", error: "échec" };
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+}
+
+let config = null;
+let scultaInfo = null;
+const ui = {};
+const FORMAT_LABEL = { glb: "GLB retouché", stl: "STL", step: "STEP", "3mf": "3MF", obj: "OBJ", svg: "Plan SVG", png: "Aperçu PNG" };
+
+async function loadConfig() {
+  try {
+    const r = await fetch("/api/config");
+    config = await r.json();
+    $("badges").innerHTML = [
+      `texte : ${esc(config.text_backend)} (${esc(config.llm_model)})`,
+      `image : ${esc(config.image_backend)} (${esc(config.image_model)})`,
+      `3D : ${esc(config.mesh_backend)}`,
+    ].map(t => `<span class="badge">${t}</span>`).join("");
+
+    const mockSteps = [];
+    if (config.image_backend === "mock") mockSteps.push("image");
+    if (config.mesh_backend === "mock") mockSteps.push("3D");
+    const notice = $("demoNotice");
+    if (mockSteps.length) {
+      notice.style.display = "block";
+      notice.innerHTML = `<b>Mode démo actif (${esc(mockSteps.join(", "))}).</b> ` +
+        `Les étapes en mode démo ne créent pas le vrai objet : l'image est un dégradé de test et le modèle 3D est un cube de test. ` +
+        `Pour un vrai renard, configurez les backends réels (voir README : Cloudflare Workers AI, mold, trellis-server).`;
+    } else {
+      notice.style.display = "none";
+    }
+  } catch (e) { /* ignore */ }
+  try {
+    const s = await fetch("/api/sculta");
+    if (s.ok) scultaInfo = await s.json();
+    refresh();
+  } catch (e) { /* ignore */ }
+}
+
+function uiState(p) {
+  if (!ui[p.id]) {
+    const presets = (scultaInfo && scultaInfo.presets) || [];
+    const s = p.sculta || {};
+    const preset = presets[0] || null;
+    ui[p.id] = {
+      preset: s.script ? (preset ? preset.id : "") : (preset ? preset.id : ""),
+      script: s.script || (preset ? preset.script : ""),
+      formats: Array.isArray(s.formats) && s.formats.length ? s.formats.slice() : (preset && preset.formats ? preset.formats.slice() : ["glb", "stl", "png"]),
+    };
+  }
+  return ui[p.id];
+}
+
+function scultaPanel(p) {
+  if (!p.model || !scultaInfo || !scultaInfo.available) return "";
+  const st = uiState(p);
+  const presets = scultaInfo.presets || [];
+  const formats = scultaInfo.formats || ["glb", "stl", "png"];
+  const opts = presets.map(x => `<option value="${esc(x.id)}" ${x.id === st.preset ? "selected" : ""}>${esc(x.name)}</option>`).join("");
+  const fboxes = formats.map(f => `<label class="fmt"><input type="checkbox" class="sculta-fmt" data-id="${esc(p.id)}" value="${esc(f)}" ${st.formats.includes(f) ? "checked" : ""}> ${esc(f.toUpperCase())}</label>`).join("");
+  const rep = p.sculta && p.sculta.text ? `<pre class="sculta-report">${esc(p.sculta.text)}</pre>` : "";
+  const spin = p.spin ? `<div class="spin-preview"><img src="/files/${encodeURIComponent(p.id)}/${encodeURIComponent(p.spin)}?t=${p.created_at}" alt="Animation de rotation"></div>` : "";
+  return `<details class="sculta-panel" data-id="${esc(p.id)}" ${p.sculta ? "open" : ""}>
+    <summary>Retoucher avec Sculta (alléger, remesher, couper, socle, export STL/STEP/3MF, rotation)</summary>
+    <div class="sculta-row">
+      <select class="sculta-preset" data-id="${esc(p.id)}">${opts}</select>
+      <button class="small sculta-apply" data-id="${esc(p.id)}">Appliquer</button>
+      <button class="small spin-btn" data-id="${esc(p.id)}">Vidéo de rotation (GIF)</button>
+      <button class="small anim-btn" data-id="${esc(p.id)}">GLB animé (rotation 360°)</button>
+      <span class="status" id="sculta-status-${esc(p.id)}"></span>
+    </div>
+    <textarea class="sculta-script" data-id="${esc(p.id)}" spellcheck="false">${esc(st.script)}</textarea>
+    <div class="fmt-row"><span>Formats :</span>${fboxes}</div>
+    ${rep}${spin}
+  </details>`;
+}
+
+function isDemo(p) {
+  const upload = p.image_source === "upload";
+  const imageDemo = !upload && p.image_backend === "mock";
+  const meshDemo = p.with_3d && p.mesh_backend === "mock";
+  return imageDemo || meshDemo;
+}
+
+function card(p) {
+  const [label, cls] = STATUS[p.status] || [p.status, "run"];
+  const uploaded = p.image_source === "upload";
+
+  // Colonne de gauche : le modele 3D genere.
+  const viewerFile = p.anim ? p.anim : p.model;
+  const left = p.model
+    ? `<div class="viewer-col">
+         <model-viewer class="viewer" src="/files/${encodeURIComponent(p.id)}/${encodeURIComponent(viewerFile)}" camera-controls ${p.anim ? "autoplay" : "auto-rotate"} shadow-intensity="0.6" exposure="1.1" alt="Modèle 3D généré"></model-viewer>
+         <div class="caption">${p.anim ? "Modèle 3D animé (rotation 360° intégrée au GLB)" : "Modèle 3D généré"}${!p.anim && isDemo(p) && p.mesh_backend === "mock" ? " — cube de démonstration" : ""}</div>
+       </div>`
+    : `<div class="viewer-col">
+         <div class="viewer-empty">${p.with_3d ? "Modèle 3D en attente…" : "Génération 3D désactivée pour ce projet"}</div>
+         <div class="caption">Modèle 3D généré</div>
+       </div>`;
+
+  // Colonne de droite : l'image de reference (importee ou generee).
+  const right = p.has_image
+    ? `<div class="thumb-col">
+         <div class="thumb"><img src="/files/${encodeURIComponent(p.id)}/image.png?t=${p.created_at}" alt="Image de référence"></div>
+         <div class="caption">${uploaded ? "Image importée" : "Image générée"}${isDemo(p) && !uploaded && p.image_backend === "mock" ? " — image de démonstration" : ""}</div>
+       </div>`
+    : `<div class="thumb-col">
+         <div class="thumb">image en attente…</div>
+         <div class="caption">${uploaded ? "Image importée" : "Image générée"}</div>
+       </div>`;
+
+  const links = [];
+  if (p.has_image) links.push(`<a href="/files/${encodeURIComponent(p.id)}/image.png" download>Image PNG</a>`);
+  if (p.model) links.push(`<a href="/files/${encodeURIComponent(p.id)}/${encodeURIComponent(p.model)}" download>Modèle GLB</a>`);
+  const edited = (p.sculta && Array.isArray(p.sculta.files)) ? p.sculta.files : [];
+  for (const f of edited) links.push(`<a href="/files/${encodeURIComponent(p.id)}/${encodeURIComponent(f)}" download>${esc(FORMAT_LABEL[f.split(".").pop()] || f)}</a>`);
+  if (p.spin) links.push(`<a href="/files/${encodeURIComponent(p.id)}/${encodeURIComponent(p.spin)}" download>Animation GIF</a>`);
+  if (p.anim) links.push(`<a href="/files/${encodeURIComponent(p.id)}/${encodeURIComponent(p.anim)}" download>GLB animé</a>`);
+  const date = new Date((p.created_at || 0) * 1000).toLocaleString();
+
+  return `<article class="card">
+    <div class="card-head">
+      <h2>${esc(p.idea)}</h2>
+      <div class="meta">
+        ${isDemo(p) ? `<span class="pill demo">Démo</span>` : ""}
+        <span class="pill ${cls}">${esc(label)}</span>
+        <span>${esc(STAGE[p.stage] || p.stage)}</span>
+        <span>&middot;</span>
+        <span>${esc(date)}</span>
+      </div>
+    </div>
+    <div class="card-body">
+      ${left}
+      ${right}
+    </div>
+    <div class="prompt">${p.image_prompt ? "Prompt image : " + esc(p.image_prompt) : ""}</div>
+    ${p.error ? `<div class="prompt" style="color:var(--err)">Erreur : ${esc(p.error)}</div>` : ""}
+    ${scultaPanel(p)}
+    <div class="links">${links.join("")}</div>
+  </article>`;
+}
+
+let timer = null;
+async function refresh() {
+  try {
+    const r = await fetch("/api/projects");
+    const data = await r.json();
+    const list = data.projects || [];
+    const html = list.length ? list.map(card).join("") : `<div class="empty">Aucun projet pour le moment. Décrivez un objet ci-dessus.</div>`;
+    const box = $("projects");
+    const active = document.activeElement;
+    const editing = active && active.closest && active.closest(".sculta-panel") && (active.tagName === "TEXTAREA" || active.tagName === "SELECT" || active.tagName === "INPUT");
+    if (!editing && box.dataset.sig !== html) { box.innerHTML = html; box.dataset.sig = html; }
+    const busy = list.some(p => p.status === "running");
+    clearTimeout(timer);
+    timer = setTimeout(refresh, busy ? 1500 : 4000);
+  } catch (e) {
+    clearTimeout(timer);
+    timer = setTimeout(refresh, 4000);
+  }
+}
+
+function readFileAsDataURL(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error("Lecture de l'image impossible"));
+    reader.readAsDataURL(file);
+  });
+}
+
+document.addEventListener("input", (e) => {
+  if (e.target.classList && e.target.classList.contains("sculta-script") && ui[e.target.dataset.id]) {
+    ui[e.target.dataset.id].script = e.target.value;
+  }
+});
+
+document.addEventListener("change", (e) => {
+  const t = e.target;
+  if (!t.classList || !scultaInfo) return;
+  if (t.classList.contains("sculta-preset")) {
+    const st = ui[t.dataset.id];
+    const pr = (scultaInfo.presets || []).find(x => x.id === t.value);
+    if (st && pr) {
+      st.preset = pr.id;
+      st.script = pr.script;
+      st.formats = (pr.formats || ["glb", "stl", "png"]).slice();
+      const panelEl = t.closest(".sculta-panel");
+      panelEl.querySelector(".sculta-script").value = pr.script;
+      panelEl.querySelectorAll(".sculta-fmt").forEach(cb => { cb.checked = st.formats.includes(cb.value); });
+    }
+  } else if (t.classList.contains("sculta-fmt")) {
+    const st = ui[t.dataset.id];
+    if (st) {
+      const panelEl = t.closest(".sculta-panel");
+      st.formats = [...panelEl.querySelectorAll(".sculta-fmt")].filter(cb => cb.checked).map(cb => cb.value);
+    }
+  }
+});
+
+async function applySculta(btn) {
+  const id = btn.dataset.id;
+  const st = ui[id];
+  const status = $("sculta-status-" + id);
+  if (!st || !st.script.trim()) { status.textContent = "Script vide."; status.className = "status error"; return; }
+  if (!st.formats.length) { status.textContent = "Choisissez au moins un format."; status.className = "status error"; return; }
+  btn.disabled = true;
+  status.textContent = "Sculta travaille…"; status.className = "status";
+  try {
+    const r = await fetch(`/api/projects/${encodeURIComponent(id)}/sculta`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ preset: st.preset, script: st.script, formats: st.formats }),
+    });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || "Échec de la retouche");
+    status.textContent = "Terminé.";
+    refresh();
+  } catch (err) {
+    status.textContent = err.message; status.className = "status error";
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function makeSpin(btn) {
+  const id = btn.dataset.id;
+  const status = $("sculta-status-" + id);
+  btn.disabled = true;
+  status.textContent = "Rendu des images… (environ 30 s)"; status.className = "status";
+  try {
+    const r = await fetch(`/api/projects/${encodeURIComponent(id)}/turntable`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ frames: 24, size: 480, fps: 10 }),
+    });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || "Échec du rendu");
+    status.textContent = "Animation prête.";
+    refresh();
+  } catch (err) {
+    status.textContent = err.message; status.className = "status error";
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function makeAnim(btn) {
+  const id = btn.dataset.id;
+  const status = $("sculta-status-" + id);
+  btn.disabled = true;
+  status.textContent = "Création de l'animation…"; status.className = "status";
+  try {
+    const r = await fetch(`/api/projects/${encodeURIComponent(id)}/animate`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({}),
+    });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || "Échec de l'animation");
+    status.textContent = "Animation prête.";
+    refresh();
+  } catch (err) {
+    status.textContent = err.message; status.className = "status error";
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest ? e.target.closest("button") : null;
+  if (!btn) return;
+  if (btn.classList.contains("sculta-apply")) applySculta(btn);
+  else if (btn.classList.contains("spin-btn")) makeSpin(btn);
+  else if (btn.classList.contains("anim-btn")) makeAnim(btn);
+});
+
+$("go").addEventListener("click", async () => {
+  const idea = $("idea").value.trim();
+  const file = $("image").files[0];
+  const status = $("status");
+  if (!idea && !file) { status.textContent = "Écrivez une idée ou importez une image PNG ou JPEG."; status.className = "status error"; return; }
+  $("go").disabled = true;
+  status.textContent = "Envoi…"; status.className = "status";
+  try {
+    const body = { idea, with_3d: $("with3d").checked };
+    if (file) {
+      if (file.type !== "image/png" && file.type !== "image/jpeg") throw new Error("Seules les images PNG et JPEG sont acceptées.");
+      body.image_base64 = await readFileAsDataURL(file);
+    }
+    const r = await fetch("/api/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || "Échec de la demande");
+    status.textContent = "Projet lancé : " + data.id;
+    $("idea").value = "";
+    $("image").value = "";
+    refresh();
+  } catch (e) {
+    status.textContent = e.message; status.className = "status error";
+  } finally {
+    $("go").disabled = false;
+  }
+});
+
+loadConfig();
+refresh();
+</script>
+</body>
+</html>
